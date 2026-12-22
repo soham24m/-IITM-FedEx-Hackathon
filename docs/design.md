@@ -1,18 +1,42 @@
-# Design
+# CAUSALMIND product and architecture
 
-The core separates collection from reasoning. A provider can be invoked only through `ReadOnlyGateway.query`, which accepts a source and fixed operation name. Returned content is wrapped as evidence with source, query, time range, retrieval time, masked content, and SHA-256 digest. Diagnostic output references evidence IDs and is rejected if a cited ID is absent.
+CAUSALMIND is intended to help an infrastructure engineer investigate abnormal behavior, examine evidence and understand a supported root-cause hypothesis. The product boundary is read-only. It should state uncertainty when retrieved evidence is not enough.
+
+## Implemented vertical slice
 
 ```text
-signal -> allowlisted providers -> masked evidence -> candidate diagnosis -> citation validation
+checked-in evidence fixture -> schema and timestamp validation -> typed evidence workers
+ -> ranked upstream candidates -> critic gate -> cited report and execution trace
 ```
 
-The no-key path uses deterministic rules and returns `undetermined` without relevant evidence. Its score is a support indicator, not a probability. The prototype does not yet provide end-to-end live telemetry or causal validation.
+`docs/data/` contains two shared fixtures: a database connection-exhaustion investigation and a sparse signal that should remain undetermined. `backend/causalmind/core.py` validates their structure and timestamps, groups evidence by type, checks dependency paths, ranks upstream candidates and returns evidence IDs, alternatives and reasons. `backend/app.py` exposes the workflow through FastAPI. The Pages client loads the same JSON fixture files and runs its browser demonstration locally.
 
-A deployment should add authenticated Prometheus, Loki, Jaeger, SQL metadata, and source-control read adapters behind this gateway. Add temporal dependency analysis, critic loop, persistence, and UI after adapter permissions are tested. The investigator must not share credentials or network access with fault-injection controls.
+The metric, log, trace, change and dependency workers are deterministic classification and validation steps. They are not independent LLM agents or live telemetry connectors. An absent evidence type is marked unavailable. The critic rejects an unsupported candidate; the report generator emits a `not_verified` result even when the support score is high.
 
+## Confidence model
 
-## Browser demo
+The support score uses the initial weights from the project brief:
 
-`docs/index.html` is a static, no-key demo that runs in the visitor browser. Visitors can edit the signal, evidence records, and dependency edges. The ranking uses temporal ordering, dependency path, direct evidence, independent source count, and a zero history score. A candidate is only returned if an upstream dependency path exists. Every reported candidate includes the submitted evidence IDs. The starter data is marked simulated. No external service is called, and user-entered data stays in the browser.
+`C = 0.25T + 0.20D + 0.20E + 0.20I + 0.15H`
 
-The browser interface has five views: monitoring, investigation, causal graph, verification, and reports. It is a static GitHub Pages app. The separate Python core contains the evidence model and gateway boundary. No live connector currently joins the browser app to external systems.
+- `T`: whether supporting evidence predates or coincides with the symptom.
+- `D`: whether a declared dependency path reaches the affected component.
+- `E`: severity-weighted direct supporting evidence.
+- `I`: count of independent supporting sources, capped at two.
+- `H`: historical match. It is zero because no history store is connected.
+
+Contradictory observations penalize the candidate. A candidate must have supporting evidence and a dependency path. The weights and score are uncalibrated engineering assumptions, not probabilities. A candidate with a score is not thereby verified.
+
+## Security design
+
+The core `ReadOnlyGateway` accepts only fixed query operation names. It has no write method and refuses unsupported operation names before calling a provider. No provider or infrastructure credentials are configured in this release. The demo API analyzes only fixture or caller-submitted evidence; its audit output reports zero external calls and zero infrastructure mutations.
+
+This is not a production security certification. The API has no authentication, rate limit, persistent audit store or real provider permission checks. Do not expose it as a multi-tenant production service or submit sensitive telemetry. See [security.md](security.md).
+
+## Next engineering stages
+
+1. Implement authenticated read-only Prometheus, Loki and Jaeger adapters with timeouts, connectivity checks and provider-side least privilege.
+2. Add source provenance, robust secret/PII handling and persistent tamper-evident audit records.
+3. Implement connector-backed investigations and evaluate ranking against labelled incidents.
+4. Add a stateful orchestration layer only where each worker has a tested contract and observable output.
+5. Expand the UI to show real provider state, filters and a graph interaction backed by the returned investigation.

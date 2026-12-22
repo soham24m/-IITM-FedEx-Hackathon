@@ -1,58 +1,87 @@
 # CAUSALMIND
 
-### Evidence-first root-cause investigation for data platforms
+### Beyond Detection. Into Diagnosis.
 
-CAUSALMIND helps an on-call engineer move from an abnormal signal to an evidence-backed explanation. Give it a signal, timestamped telemetry evidence, and service dependency edges. The current no-key model checks which evidence came first, whether a dependency path reaches the affected component, how direct the evidence is, and whether independent sources agree. It returns a cited upstream candidate or says **undetermined** when support is weak.
+CAUSALMIND is an evidence-first incident investigation prototype. It takes an abnormal service signal, examines supplied metric, log, trace, dependency and change observations, compares candidate upstream causes, and produces a cited report. If the evidence does not support a causal path, it returns **insufficient evidence**.
 
-The investigator is designed to be read-only. It does not change services or apply remediation. Evidence scores are support scores, not calibrated probabilities.
+The current release is a deterministic local demo. Its example telemetry is simulated fixture data. It is not connected to production monitoring, does not use an LLM, and cannot change infrastructure.
 
-![CAUSALMIND takes a signal through evidence collection and causal ranking to a cited candidate or an undetermined result](docs/assets/causalmind-evidence-flow.svg)
+## Working demo
 
-## Try the working demo
+Open the [hosted GitHub Pages demo](https://soham24m.github.io/-IITM-FedEx-Hackathon/). Select **Database connection exhaustion** or **Insufficient evidence**, run the investigation, then inspect the timeline, dependency path, alternatives, evidence score and report. The UI loads the same JSON fixtures used by the backend. You can edit the input JSON and export JSON or Markdown reports.
 
-Open the [hosted interactive demo](https://soham24m.github.io/-IITM-FedEx-Hackathon/). It runs in the browser with no API key and no external calls. Visitors can edit a signal, evidence records, timestamps, and dependency edges, then inspect the investigation timeline, candidate ranking, and evidence citations. Reports download as JSON or Markdown.
+![CAUSALMIND evidence-first incident investigation flow](docs/assets/causalmind-evidence-flow.svg)
 
-The preloaded records are labeled simulated examples. The demo shows the investigation logic and interface. Live Prometheus, Loki, Jaeger, database, and source-control connectors are not yet connected.
+The initial scenario contains a database pool saturation metric, connection-timeout logs, slow database trace spans, a service dependency, a recent release, and an alternative service signal. Its output is a probable candidate, not a verified diagnosis. The sparse second scenario correctly refuses to name a cause.
+
+## Run the API locally
+
+Python 3.10 or newer is recommended.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+uvicorn app:app --app-dir backend --reload
+```
+
+Open the interactive API reference at `http://127.0.0.1:8000/docs`.
+
+```bash
+curl http://127.0.0.1:8000/api/health
+curl -X POST http://127.0.0.1:8000/api/incidents/db-connection-exhaustion/investigate
+curl -X POST http://127.0.0.1:8000/api/incidents/insufficient-evidence/investigate
+```
+
+The browser demo is also independently hosted as static files and runs its deterministic demonstration in the browser. The API provides the same fixture-backed investigation for local use.
 
 ## What is implemented
 
-- A browser-based investigation demo with monitoring, investigation, causal graph, verification, and report views.
-- A deterministic ranking model that weighs temporal order, dependency paths, direct evidence, independent source count, and historical support. Historical support is zero because no incident store is connected.
-- Candidate claims linked to submitted evidence IDs, with an undetermined result when the evidence cannot support an upstream path.
-- A Python evidence core with basic token and email masking, content hashes, citation validation, a median/MAD anomaly-score helper, and a fixed-operation read-only gateway.
-- GitHub Pages publishing through GitHub Actions.
+- Two clearly labelled, versioned JSON demo fixtures shared by the website and API.
+- Input validation for timestamps, evidence fields, stances, dependency edges and unique evidence IDs.
+- Deterministic metric, log, trace, change and dependency evidence workers with per-worker execution records. A missing evidence type is reported as unavailable.
+- Candidate ranking from temporal consistency, dependency path, direct supporting evidence, independent sources and historical support. Historical support is zero because no incident history store exists.
+- A critic gate that rejects a candidate without supporting citations, a dependency path, or adequate score.
+- Explicit uncertainty, alternatives, score breakdown, missing information and a `not_verified` result.
+- A fixed-operation read-only gateway in the Python core. No mutation operation, shell execution, live provider call, credential or remediation capability is included.
+- Browser interaction, evidence ledger, causal path display, report export, API endpoints and GitHub Pages deployment.
 
-## Agentic workflow direction
+## What is not implemented
 
-The target architecture uses a Sentinel to detect a signal, a Planner to choose read-only evidence workers, a hypothesis builder to test possible causes, and a Critic that looks for contradictions or asks for more evidence. The workflow ends with a cited diagnosis or an undetermined result. The live multi-agent orchestration and telemetry workers shown below are planned. The current browser demo uses deterministic local rules.
+Prometheus, Loki, Jaeger and OpenTelemetry connections are not configured or verified. The Integrations API reports them as not configured. There is no live monitoring, LLM, LangGraph orchestration, persistent incident store, historical matching, calibrated confidence, or independent production evidence verification. Worker steps are deterministic functions over submitted fixture data; they are not autonomous AI agents.
 
-![Planned CAUSALMIND agent workflow with read-only evidence workers and a critic loop](docs/assets/causalmind-agent-workflow.svg)
+Confidence is an engineering support score, not a probability. The initial weights are assumptions and have not been calibrated. A `probable` result is not `verified`; human review remains necessary.
 
-## Run locally
+## Project layout
 
-```bash
-python3 -m http.server 8765 --directory docs
+```text
+backend/app.py                         FastAPI demo API
+backend/causalmind/core.py             validation, evidence workers and ranking
+docs/data/*.json                       shared demo scenario fixtures
+docs/index.html                        hosted interactive browser demo
+docs/security.md                       read-only boundary and limitations
+docs/design.md                         product and architecture notes
+tests/test_core.py                     scenario and security tests
 ```
 
-Then open `http://127.0.0.1:8765/` and select **Run investigation**. No build step or API key is required.
-
-To run the Python core tests:
+## Test
 
 ```bash
-python3 -m pip install -r requirements.txt
-PYTHONPATH=backend python3 -m pytest -q
+python -m pip install -r requirements.txt
+PYTHONPATH=backend python -m pytest -q
 ```
 
-## Reports and project notes
+## Design and project notes
 
-- [Design overview](docs/design.md) and [PDF](docs/design.pdf)
-- [Security boundary](docs/security.md)
-- [Usage declaration](docs/usage_declaration.md)
+- [API contract and examples](docs/api.md)
+- [Product and architecture design](docs/design.md)
+- [Read-only security boundary](docs/security.md)
 - [Demo walkthrough](docs/demo_script.md)
-- [Sample diagnosis report](reports/sample_undetermined.md)
-- [Reasoning trace](reasoning_traces/sample_undetermined.json)
+- [Usage declaration](docs/usage_declaration.md)
+- [Sample insufficient-evidence report](reports/sample_undetermined.md)
+- [Reasoning trace example](reasoning_traces/sample_undetermined.json)
 - [Approval package template](approval_packages/template.json)
 
-## Current limits
+![Planned extension path for adding real read-only sources and a critic](docs/assets/causalmind-agent-workflow.svg)
 
-This is a prototype, not a live RCA service. The Docker shop platform, authenticated telemetry connectors, LangGraph workflow, LLM planner and critic, persistent audit store, and measured scenario evaluation are not implemented. The included web demo uses editable fixture data and a local deterministic model. See the security document before connecting any provider.
+The diagram above describes a planned architecture. It is not a claim that those live integrations or autonomous agents are present in this release.

@@ -1,0 +1,15 @@
+{
+  "mode": "demo",
+  "incident_id": "INC-DEMO-002",
+  "signal": {
+    "incident_id": "INC-DEMO-002",
+    "component": "inventory-api",
+    "observed_at": "2026-12-22T11:15:00Z",
+    "summary": "A single request-latency alert was reported without a telemetry window",
+    "severity": "medium"
+  },
+  "evidence": [
+    {"id":"ev-sparse-01","type":"metric","source":"alert-payload-fixture","component":"inventory-api","observed_at":"2026-12-22T11:15:00Z","finding":"One latency alert reports 1.2 s; baseline series and neighboring service measurements were not supplied.","stance":"neutral","severity":45,"direct":false}
+  ],
+  "dependencies": []
+}

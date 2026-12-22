@@ -1,0 +1,25 @@
+{
+  "mode": "demo",
+  "incident_id": "INC-DEMO-001",
+  "signal": {
+    "incident_id": "INC-DEMO-001",
+    "component": "payment-api",
+    "observed_at": "2026-12-22T10:10:00Z",
+    "summary": "Checkout request latency rises above the service objective",
+    "severity": "high"
+  },
+  "evidence": [
+    {"id":"ev-metric-01","type":"metric","source":"prometheus-fixture","component":"orders-db","observed_at":"2026-12-22T10:04:00Z","finding":"Database pool utilization rose from 61% baseline to 98%; available connections fell to 2 of 120.","stance":"supports","severity":96,"direct":true},
+    {"id":"ev-log-02","type":"log","source":"loki-fixture","component":"orders-db","observed_at":"2026-12-22T10:06:00Z","finding":"Repeated connection acquisition timeout after 3000 ms; pool has no idle connections.","stance":"supports","severity":94,"direct":true},
+    {"id":"ev-trace-03","type":"trace","source":"jaeger-fixture","component":"payment-api","observed_at":"2026-12-22T10:08:00Z","finding":"Checkout spans show 2.7 s waiting in the orders-db client span; application compute spans remain below 80 ms.","stance":"supports","severity":88,"direct":true},
+    {"id":"ev-metric-04","type":"metric","source":"prometheus-fixture","component":"payment-api","observed_at":"2026-12-22T10:10:00Z","finding":"P95 request latency rose from 210 ms to 3.4 s and request errors increased to 8.1%.","stance":"supports","severity":89,"direct":true},
+    {"id":"ev-dep-05","type":"dependency","source":"service-map-fixture","component":"orders-db","observed_at":"2026-12-22T09:55:00Z","finding":"Payment API uses orders-db for checkout transaction reads and writes.","stance":"supports","severity":80,"direct":true},
+    {"id":"ev-trace-06","type":"trace","source":"jaeger-fixture","component":"payment-api","observed_at":"2026-12-22T10:09:00Z","finding":"Identity-provider spans remain under 45 ms during affected checkout traces.","stance":"contradicts","severity":80,"direct":true},
+    {"id":"ev-change-07","type":"change","source":"deployment-fixture","component":"payment-worker","observed_at":"2026-12-22T09:40:00Z","finding":"Payment worker release 2.18.4 completed 24 minutes before the incident window; it is a plausible competing change hypothesis.","stance":"supports","severity":40,"direct":false}
+  ],
+  "dependencies": [
+    {"from":"orders-db","to":"payment-api","kind":"observed_dependency"},
+    {"from":"payment-api","to":"checkout-api","kind":"observed_dependency"},
+    {"from":"payment-worker","to":"payment-api","kind":"observed_dependency"}
+  ]
+}
