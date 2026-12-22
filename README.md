@@ -1,6 +1,6 @@
-# CAUSALMIND
+# -IITM-FedEx-Hackathon
 
-Evidence-first, read-only root-cause investigation prototype. This checkout contains a Level 01 investigation core and safety primitives. It does not claim a platform or telemetry backend is connected until configured with real provider adapters.
+CAUSALMIND is intended to investigate failures in live data platforms by checking logs, metrics, traces, and recent changes, then reporting a supported diagnosis with evidence. This checkout currently contains a Level 01 investigation core and safety primitives. Live platform adapters and end-to-end investigations are not connected yet.
 
 ## Current scope
 
@@ -23,7 +23,7 @@ Provider adapters, live detection, orchestration, critic loop, dashboard, Docker
 ## Example artifacts
 
 - [Sample report](reports/sample_undetermined.md) and [JSON report](reports/sample_undetermined.json) show the safe output when no evidence is available.
-- [Reasoning trace](reasoning_traces/sample_undetermined.json) records the local no-evidence decision and explicitly reports zero external calls and zero model tokens.
+- [Reasoning trace](reasoning_traces/sample_undetermined.json) records the local no-evidence decision and reports zero external calls and zero model tokens.
 - [Approval package template](approval_packages/template.json) defines a human review record. [Blocked example](approval_packages/sample_blocked.json) shows that no remediation package is produced without a supported diagnosis.
 
 These examples are local fixtures. They are not live telemetry, incident results, or measured evaluation.
