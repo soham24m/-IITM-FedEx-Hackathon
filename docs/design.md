@@ -9,3 +9,8 @@ signal -> allowlisted providers -> masked evidence -> candidate diagnosis -> cit
 The no-key path uses deterministic rules and returns `undetermined` without relevant evidence. Its score is a support indicator, not a probability. The prototype does not yet provide end-to-end live telemetry or causal validation.
 
 A deployment should add authenticated Prometheus, Loki, Jaeger, SQL metadata, and source-control read adapters behind this gateway. Add temporal dependency analysis, critic loop, persistence, and UI after adapter permissions are tested. The investigator must not share credentials or network access with fault-injection controls.
+
+
+## Browser demo
+
+`docs/index.html` is a static, no-key demo that runs in the visitor browser. Visitors can edit the signal, evidence records, and dependency edges. The ranking uses temporal ordering, dependency path, direct evidence, independent source count, and a zero history score. A candidate is only returned if an upstream dependency path exists. Every reported candidate includes the submitted evidence IDs. The starter data is marked simulated. No external service is called, and user-entered data stays in the browser.

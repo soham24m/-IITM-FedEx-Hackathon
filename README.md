@@ -2,12 +2,17 @@
 
 CAUSALMIND is intended to investigate failures in live data platforms by checking logs, metrics, traces, and recent changes, then reporting a supported diagnosis with evidence. This checkout currently contains a Level 01 investigation core and safety primitives. Live platform adapters and end-to-end investigations are not connected yet.
 
+## Hosted demo
+
+Open the [interactive CAUSALMIND demo](https://soham24m.github.io/-IITM-FedEx-Hackathon/) or run it locally with `python3 -m http.server 8765 --directory docs` and visit `http://127.0.0.1:8765/`. The browser model ranks editable evidence and exports JSON or Markdown reports. Its starter records are clearly marked example fixtures, not live telemetry.
+
 ## Current scope
 
 - Robust median/MAD anomaly score helper.
 - Typed evidence records with source, query, time range, retrieval time, masked content, and SHA-256 hash.
 - Allowlisted read-only gateway with audit records and no write method.
 - Citation validation and a deterministic no-key diagnostic that returns `undetermined` when evidence is missing.
+- Interactive browser UI for evidence input, timeline, dependency paths, candidate ranking, and report download.
 
 ## Run
 
