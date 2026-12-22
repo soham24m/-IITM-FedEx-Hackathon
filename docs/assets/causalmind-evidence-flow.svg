@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="560" viewBox="0 0 1600 560" role="img" aria-labelledby="title desc">
+<title id="title">CAUSALMIND evidence-first investigation flow</title><desc id="desc">A signal and timestamped evidence pass through temporal, dependency, direct-support, and source-diversity checks to a cited candidate diagnosis or an undetermined result.</desc>
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#07151e"/><stop offset="1" stop-color="#102c38"/></linearGradient><linearGradient id="teal"><stop stop-color="#48e2bd"/><stop offset="1" stop-color="#63bbff"/></linearGradient><filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity=".3"/></filter><marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#48e2bd"/></marker></defs>
+<rect width="1600" height="560" rx="28" fill="url(#bg)"/>
+<text x="72" y="76" fill="#55e2c1" font-family="Arial,sans-serif" font-size="17" font-weight="700" letter-spacing="4">CAUSALMIND / INVESTIGATION PIPELINE</text>
+<text x="72" y="125" fill="#f1f8f7" font-family="Arial,sans-serif" font-size="34" font-weight="700">From one abnormal signal to a cited diagnosis</text>
+<text x="72" y="158" fill="#9db5bc" font-family="Arial,sans-serif" font-size="17">The running prototype ranks evidence locally and keeps every candidate tied to evidence IDs.</text>
+<g filter="url(#shadow)">
+ <rect x="64" y="205" width="310" height="228" rx="20" fill="#122a35" stroke="#31515d"/>
+ <rect x="444" y="205" width="310" height="228" rx="20" fill="#122a35" stroke="#31515d"/>
+ <rect x="824" y="205" width="310" height="228" rx="20" fill="#122a35" stroke="#31515d"/>
+ <rect x="1204" y="205" width="332" height="228" rx="20" fill="#122a35" stroke="#31515d"/>
+</g>
+<path d="M385 318H431M765 318H811M1145 318H1191" stroke="#48e2bd" stroke-width="3" marker-end="url(#arrow)"/>
+<g font-family="Arial,sans-serif">
+ <circle cx="99" cy="242" r="17" fill="#48e2bd"/><text x="94" y="248" fill="#06202a" font-size="15" font-weight="700">1</text>
+ <text x="128" y="247" fill="#eff8f6" font-size="21" font-weight="700">Signal</text>
+ <text x="92" y="290" fill="#56dfbd" font-size="12" font-weight="700" letter-spacing="2">WHAT CHANGED?</text>
+ <text x="92" y="324" fill="#d5e4e5" font-size="16">Component and time</text>
+ <text x="92" y="351" fill="#a1b7bd" font-size="14">A service reports rising</text><text x="92" y="373" fill="#a1b7bd" font-size="14">latency or failed requests.</text>
+ <rect x="92" y="393" width="184" height="24" rx="12" fill="#203c46"/><text x="105" y="410" fill="#a9c1c5" font-size="11">Browser demo input</text>
+
+ <circle cx="479" cy="242" r="17" fill="#48e2bd"/><text x="474" y="248" fill="#06202a" font-size="15" font-weight="700">2</text>
+ <text x="508" y="247" fill="#eff8f6" font-size="21" font-weight="700">Evidence</text>
+ <text x="472" y="290" fill="#56dfbd" font-size="12" font-weight="700" letter-spacing="2">WHAT SUPPORTS IT?</text>
+ <text x="472" y="324" fill="#d5e4e5" font-size="16">Logs · metrics · traces</text>
+ <text x="472" y="351" fill="#a1b7bd" font-size="14">Source, observation time,</text><text x="472" y="373" fill="#a1b7bd" font-size="14">finding, and evidence ID.</text>
+ <rect x="472" y="393" width="205" height="24" rx="12" fill="#203c46"/><text x="485" y="410" fill="#a9c1c5" font-size="11">Editable sample records</text>
+
+ <circle cx="859" cy="242" r="17" fill="#48e2bd"/><text x="854" y="248" fill="#06202a" font-size="15" font-weight="700">3</text>
+ <text x="888" y="247" fill="#eff8f6" font-size="21" font-weight="700">Rank</text>
+ <text x="852" y="290" fill="#56dfbd" font-size="12" font-weight="700" letter-spacing="2">WHICH CAUSE FITS?</text>
+ <text x="852" y="324" fill="#d5e4e5" font-size="15">Time · dependency path</text>
+ <text x="852" y="351" fill="#d5e4e5" font-size="15">Direct evidence · sources</text>
+ <text x="852" y="378" fill="#a1b7bd" font-size="13">History score is 0 until</text><text x="852" y="398" fill="#a1b7bd" font-size="13">an incident store is connected.</text>
+
+ <circle cx="1239" cy="242" r="17" fill="#48e2bd"/><text x="1234" y="248" fill="#06202a" font-size="15" font-weight="700">4</text>
+ <text x="1268" y="247" fill="#eff8f6" font-size="21" font-weight="700">Report</text>
+ <text x="1232" y="290" fill="#56dfbd" font-size="12" font-weight="700" letter-spacing="2">WHAT CAN WE CLAIM?</text>
+ <text x="1232" y="324" fill="#d5e4e5" font-size="15">Candidate + evidence IDs</text>
+ <text x="1232" y="351" fill="#d5e4e5" font-size="15">or “undetermined”</text>
+ <rect x="1232" y="380" width="268" height="35" rx="9" fill="#193c42" stroke="#317066"/><text x="1248" y="403" fill="#67e5c4" font-size="13" font-weight="700">READ ONLY  /  NO REMEDIATION</text>
+</g>
+<text x="72" y="500" fill="#a3b9be" font-family="Arial,sans-serif" font-size="14">Current demo: local rule-based ranking over editable examples. Live telemetry connectors are not yet wired.</text>
+<text x="72" y="527" fill="#718d95" font-family="Arial,sans-serif" font-size="12">Evidence score is a support score, not a calibrated probability.</text>
+</svg>
