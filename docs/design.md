@@ -14,3 +14,5 @@ A deployment should add authenticated Prometheus, Loki, Jaeger, SQL metadata, an
 ## Browser demo
 
 `docs/index.html` is a static, no-key demo that runs in the visitor browser. Visitors can edit the signal, evidence records, and dependency edges. The ranking uses temporal ordering, dependency path, direct evidence, independent source count, and a zero history score. A candidate is only returned if an upstream dependency path exists. Every reported candidate includes the submitted evidence IDs. The starter data is marked simulated. No external service is called, and user-entered data stays in the browser.
+
+The browser interface has five views: monitoring, investigation, causal graph, verification, and reports. It is a static GitHub Pages app. The separate Python core contains the evidence model and gateway boundary. No live connector currently joins the browser app to external systems.
