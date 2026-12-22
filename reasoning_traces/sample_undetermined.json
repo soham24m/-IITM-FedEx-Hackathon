@@ -1,0 +1,32 @@
+{
+  "incident_id": "sample-undetermined-001",
+  "mode": "no-key local example",
+  "steps": [
+    {
+      "step": 1,
+      "name": "accept_signal",
+      "input": {"component": "payment"},
+      "rationale": "The component label is user-provided signal context, not proof of a failure.",
+      "evidence_ids": []
+    },
+    {
+      "step": 2,
+      "name": "evidence_available_check",
+      "tool": "local diagnose function",
+      "tool_call": {"evidence_count": 0},
+      "result": "No evidence items available",
+      "evidence_ids": []
+    },
+    {
+      "step": 3,
+      "name": "diagnosis",
+      "rationale": "Without retrieved evidence, the implementation returns undetermined and does not assert a cause.",
+      "result": "undetermined",
+      "evidence_ids": []
+    }
+  ],
+  "external_tool_calls": 0,
+  "model_tokens": 0,
+  "secrets_included": false,
+  "provenance_note": "Trace for the local no-evidence example. No live source was queried."
+}

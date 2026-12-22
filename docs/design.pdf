@@ -1,0 +1,75 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+3 0 obj
+<< /Length 3927 >>
+stream
+BT /F2 22 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 746 Tm (CAUSALMIND) Tj ET
+BT /F1 10 Tf 0.35 0.42 0.47 rg 1 0 0 1 48 725 Tm (Design overview | Level 01 investigation core) Tj ET
+BT /F2 11 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 698 Tm (Purpose) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 682 Tm (CAUSALMIND investigates abnormal operational signals through read-only telemetry queries,) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 670.5 Tm (records masked evidence, and reports a cited diagnosis or an explicit undetermined result. The) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 659.0 Tm (checked-in implementation is a foundation. It does not include live platform adapters or end-to-) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 647.5 Tm (end causal validation.) Tj ET
+BT /F2 11 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 626.0 Tm (Current flow) Tj ET
+BT /F2 8.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 607.0 Tm (Signal) Tj ET
+43 600.0 112 22 re S
+BT /F2 8.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 177 607.0 Tm (Allowlisted reads) Tj ET
+172 600.0 112 22 re S
+BT /F2 8.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 323 607.0 Tm (Masked evidence) Tj ET
+318 600.0 112 22 re S
+BT /F2 8.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 458 607.0 Tm (Cited result) Tj ET
+453 600.0 112 22 re S
+0.05 0.30 0.38 RG 1 w 160 608.0 m 171 608.0 l S 306 608.0 m 317 608.0 l S 441 608.0 m 452 608.0 l S
+BT /F2 11 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 577.0 Tm (Components) Tj ET
+BT /F2 9.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 560.0 Tm (Read-only gateway) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 547.0 Tm (A fixed operation allowlist routes reads to configured providers and records accepted calls. The) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 535.5 Tm (application has no write method. Backend read-only credentials and network controls remain) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 524.0 Tm (necessary.) Tj ET
+BT /F2 9.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 504.5 Tm (Evidence and privacy) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 491.5 Tm (Evidence records carry source, query, time range, retrieval time, masked content, and a SHA-256) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 480.0 Tm (digest. Basic masking covers common tokens and email addresses. This needs broader tests before) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 468.5 Tm (production.) Tj ET
+BT /F2 9.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 449.0 Tm (Detection and diagnosis) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 436.0 Tm (A median/MAD robust z-score helper is available. The no-key diagnostic uses deterministic rules,) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 424.5 Tm (validates evidence IDs, and returns undetermined when no relevant evidence is present. It does) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 413.0 Tm (not calculate a calibrated probability.) Tj ET
+BT /F2 9.5 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 393.5 Tm (Audit and trace) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 380.5 Tm (The current audit trail is in memory. The included trace artifact records the no-evidence) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 369.0 Tm (example, with zero external calls and zero model tokens. Durable storage and a live workflow are) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 357.5 Tm (future integration work.) Tj ET
+BT /F2 11 Tf 0.05 0.3 0.38 rg 1 0 0 1 48 336.0 Tm (Security boundary) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 318.0 Tm (Production deployment must verify effective backend permissions, use SELECT-only database roles) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 306.5 Tm (and read-only tokens, and keep fault injection outside investigator access. Retrieved logs and) Tj ET
+BT /F1 8.8 Tf 0.22 0.27 0.33 rg 1 0 0 1 48 295.0 Tm (source text are untrusted data. The current code does not connect to external systems.) Tj ET
+BT /F1 8 Tf 0.42 0.47 0.51 rg 1 0 0 1 48 42 Tm (CAUSALMIND | Prototype design | No live telemetry connected) Tj ET
+endstream
+endobj
+4 0 obj
+<< /Type /Page /Parent 5 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R >> >> /Contents 3 0 R >>
+endobj
+5 0 obj
+<< /Type /Pages /Kids [4 0 R] /Count 1 >>
+endobj
+6 0 obj
+<< /Type /Catalog /Pages 5 0 R >>
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000085 00000 n 
+0000000160 00000 n 
+0000004139 00000 n 
+0000004275 00000 n 
+0000004332 00000 n 
+trailer
+<< /Size 7 /Root 6 0 R >>
+startxref
+4381
+%%EOF

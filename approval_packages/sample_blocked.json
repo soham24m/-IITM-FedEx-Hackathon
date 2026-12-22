@@ -1,0 +1,14 @@
+{
+  "package_id": "sample-blocked-001",
+  "incident_id": "sample-undetermined-001",
+  "status": "blocked_missing_diagnosis",
+  "diagnosis_evidence_ids": [],
+  "proposed_remediation": null,
+  "expected_impact": null,
+  "risks": [],
+  "validation_plan": [],
+  "rollback_plan": [],
+  "approval": {"decision": "not_requested", "reviewer": null, "decided_at": null, "comment": "A remediation cannot be proposed from the available evidence."},
+  "execution_status": "not_executed",
+  "guardrail": "No action was recommended, submitted, or executed. A human approval interface is not implemented."
+}

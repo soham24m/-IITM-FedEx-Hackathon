@@ -1,0 +1,14 @@
+{
+  "package_id": "",
+  "incident_id": "",
+  "status": "requires_human_review",
+  "diagnosis_evidence_ids": [],
+  "proposed_remediation": "",
+  "expected_impact": "",
+  "risks": [],
+  "validation_plan": [],
+  "rollback_plan": [],
+  "approval": {"decision": "pending", "reviewer": null, "decided_at": null, "comment": null},
+  "execution_status": "not_executed",
+  "guardrail": "This package records a proposal for human review. It never executes a remediation."
+}

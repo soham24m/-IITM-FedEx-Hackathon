@@ -1,0 +1,17 @@
+{
+  "status": "undetermined",
+  "signal": {"component": "payment", "origin": "local example input"},
+  "summary": "Insufficient retrieved evidence to support a root-cause claim.",
+  "severity": "unclassified",
+  "failure_class": "unknown",
+  "root_cause": null,
+  "causal_chain": [],
+  "evidence": [],
+  "evidence_ids": [],
+  "confidence_score": 0,
+  "confidence_is_probability": false,
+  "alternatives_considered": [],
+  "contradictions": [],
+  "missing_information": ["direct logs or traces", "dependency and temporal evidence"],
+  "provenance_note": "Local no-evidence example. No live data source was connected."
+}

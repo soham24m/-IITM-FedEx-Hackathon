@@ -1,0 +1,11 @@
+# Design
+
+The core separates collection from reasoning. A provider can be invoked only through `ReadOnlyGateway.query`, which accepts a source and fixed operation name. Returned content is wrapped as evidence with source, query, time range, retrieval time, masked content, and SHA-256 digest. Diagnostic output references evidence IDs and is rejected if a cited ID is absent.
+
+```text
+signal -> allowlisted providers -> masked evidence -> candidate diagnosis -> citation validation
+```
+
+The no-key path uses deterministic rules and returns `undetermined` without relevant evidence. Its score is a support indicator, not a probability. The prototype does not yet provide end-to-end live telemetry or causal validation.
+
+A deployment should add authenticated Prometheus, Loki, Jaeger, SQL metadata, and source-control read adapters behind this gateway. Add temporal dependency analysis, critic loop, persistence, and UI after adapter permissions are tested. The investigator must not share credentials or network access with fault-injection controls.
