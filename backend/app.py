@@ -17,6 +17,8 @@ from causalmind.export import router as export_router
 from causalmind.history import IncidentHistory
 from causalmind.live import router as live_router
 from causalmind.report import to_markdown
+from causalmind.remediation import ApprovalStore, build_package
+from causalmind.remediation import to_markdown as package_markdown
 from causalmind.summary import router as summary_router
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -159,3 +161,40 @@ def history_entry(incident_id: str):
         if entry["incident_id"] == incident_id:
             return entry
     raise HTTPException(404, "Unknown incident")
+
+approvals = ApprovalStore(Path(os.environ.get("APPROVALS_PATH", ".data/approvals.json")))
+
+class DecisionInput(RequestModel):
+    decision: Literal["approve", "reject", "send_back"]
+    reviewer: str = Field(min_length=1, max_length=100)
+    comment: str = Field(default="", max_length=1000)
+
+def stored_package(package_id: str) -> dict:
+    package = approvals.get(package_id)
+    if package is None:
+        raise HTTPException(404, "Unknown approval package")
+    return package
+
+@app.post("/api/incidents/{fixture_name}/remediation")
+def recommend(fixture_name: str):
+    report = investigate(fixture(fixture_name), historical_records=history.all())
+    try:
+        return approvals.save(build_package(report))
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+@app.get("/api/approvals/{package_id}")
+def approval(package_id: str):
+    return stored_package(package_id)
+
+@app.get("/api/approvals/{package_id}/report.md", response_class=PlainTextResponse)
+def approval_report(package_id: str):
+    return package_markdown(stored_package(package_id))
+
+@app.post("/api/approvals/{package_id}/decision")
+def decide(package_id: str, payload: DecisionInput):
+    stored_package(package_id)
+    try:
+        return approvals.decide(package_id, payload.decision, payload.reviewer, payload.comment)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
