@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CausalMind incident console</title><style>
+:root{--bg:#eef1f4;--panel:#fff;--ink:#132238;--mute:#596579;--line:#d3d9e1;--blue:#1f5fbf;--red:#b42335;--green:#18794e}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+header{display:flex;gap:16px;align-items:center;padding:12px 24px;background:var(--ink);color:#fff}header b{font-size:18px}header span{margin-left:auto;font-size:13px}
+main{display:grid;grid-template-columns:280px 1fr;gap:20px;padding:20px;max-width:1240px;margin:auto}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:16px;margin:24px 0 8px}p{margin:4px 0}small{color:var(--mute)}
+button,input{font:inherit;border:1px solid var(--line);border-radius:4px;padding:8px 12px;background:#fff;color:inherit}
+button{cursor:pointer}button.go{background:var(--blue);border-color:var(--blue);color:#fff}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:3px solid #7aa7ee}
+.q{display:block;width:100%;text-align:left;margin-bottom:6px}.q[aria-current=true]{border-left:5px solid var(--blue)}
+#view{background:var(--panel);border:1px solid var(--line);padding:24px;min-width:0}
+.chain{display:flex;flex-wrap:wrap;align-items:center;margin:12px 0}.node{border:2px solid var(--line);padding:10px 16px;font-weight:600}
+.node:first-child{border-color:var(--red);color:var(--red)}.node+.node{margin-left:36px;position:relative}
+.node+.node:before{content:"";position:absolute;right:100%;top:50%;width:36px;border-top:2px solid var(--red)}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.supports{color:var(--green)}.contradicts,.err{color:var(--red)}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+@media(max-width:760px){main{grid-template-columns:1fr}}
+</style></head><body>
+<header><b>CausalMind</b>Read-only incident investigation<span id="health">Connecting</span></header>
+<main><nav><h2>Recorded incidents</h2><div id="queue"></div>
+<h2>Live service</h2><input id="svc" value="web" aria-label="Service name" style="width:100%"><button class="q" id="live">Investigate live service</button>
+<h2>Past investigations</h2><button class="q" id="past">Show history</button></nav>
+<section id="view" aria-live="polite"><h1>Choose an incident</h1><p>Pick a recorded incident or investigate a live service. Recorded incidents use demo data.</p></section></main>
+<script>
+const $=s=>document.querySelector(s);
+// Telemetry text is untrusted: everything is inserted as text, never as HTML.
+function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n}
+function show(...n){$('#view').replaceChildren(...n)}
+async function api(url,opts){const r=await fetch(url,opts);const d=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(typeof d.detail==='string'?d.detail:'Request failed ('+r.status+')');return d}
+function table(head,rows){const w=el('div',null,'scroll'),t=el('table'),h=el('tr');head.forEach(x=>h.append(el('th',x)));t.append(h);
+ rows.forEach(r=>{const tr=el('tr');r.forEach(c=>tr.append(c instanceof Node?c:el('td',c)));t.append(tr)});w.append(t);return w}
+function list(items){const u=el('ul');items.forEach(i=>u.append(el('li',i)));return u}
+async function run(button,work){button.disabled=true;show(el('p','Investigating'));
+ try{await work()}catch(e){show(el('h1','Could not complete that'),el('p',e.message,'err'))}finally{button.disabled=false}}
+function evidence(items){return table(['Evidence','Component','Finding','Effect'],items.map(e=>[e.id,e.component,e.finding,el('td',e.stance,e.stance)]))}
+function report(r,planUrl){
+ if(!r.root_cause&&r.status==='no_incident')return show(el('h1','No incident on '+r.component),el('p','The error rate shows no sustained rise.'),evidence(r.evidence));
+ const root=r.root_cause,chain=el('div',null,'chain');r.causal_chain.forEach(c=>chain.append(el('div',c,'node')));
+ const gate=el('div');const out=[el('h1',root?'Probable cause: '+root.component:'Root cause undetermined'),el('p',r.summary),chain,
+  el('p','Evidence score '+r.confidence_score+' of 100 ('+r.confidence_band+'). This is not a probability.'),
+  el('h2','Evidence'),evidence(r.evidence),el('h2','Other causes considered'),
+  r.alternatives_considered.length?table(['Component','Score'],r.alternatives_considered.map(a=>[a.component,a.score])):el('p','None'),
+  el('h2','Still missing'),list(r.missing_information)];
+ if(root){const b=el('button','Recommend a fix','go');b.onclick=async()=>{b.disabled=true;
+   try{approval(await api(planUrl,{method:'POST'}),gate);b.remove()}catch(e){gate.replaceChildren(el('p',e.message,'err'));b.disabled=false}};
+  out.push(el('h2','Remediation'),b,gate)}
+ show(...out)}
+function approval(p,box){
+ const state={pending_approval:'Waiting for your decision',approved:'Approved',rejected:'Rejected',sent_back:'Sent back'}[p.status];
+ const nodes=[el('p',p.recommendation),el('p',p.impact.summary)];
+ [['Risks',p.risks],['How to validate',p.validation],['How to roll back',p.rollback]].forEach(([t,i])=>nodes.push(el('h2',t),list(i)));
+ nodes.push(el('h2',state),el('p','Nothing is executed. This only records a decision.'));
+ if(p.status==='pending_approval'){const who=el('input'),note=el('input'),row=el('div',null,'row'),msg=el('p',null,'err');
+  who.placeholder='Your name';note.placeholder='Comment';who.setAttribute('aria-label','Your name');note.setAttribute('aria-label','Comment');row.append(who,note);
+  [['approve','Approve'],['reject','Reject'],['send_back','Send back']].forEach(([d,label])=>{const b=el('button',label,d==='approve'?'go':'');
+   b.onclick=async()=>{if(!who.value.trim()){msg.textContent='Enter your name first.';return}
+    try{approval(await api('/api/approvals/'+p.package_id+'/decision',{method:'POST',headers:{'content-type':'application/json'},
+     body:JSON.stringify({decision:d,reviewer:who.value.trim(),comment:note.value})}),box)}catch(e){msg.textContent=e.message}};row.append(b)});
+  nodes.push(row,msg)}
+ else p.decisions.forEach(d=>nodes.push(el('p',d.reviewer+': '+(d.comment||'no comment'))));
+ const a=el('a','Download approval package');a.href='/api/approvals/'+p.package_id+'/report.md';a.download='approval.md';nodes.push(a);
+ box.replaceChildren(...nodes)}
+function select(b){document.querySelectorAll('.q').forEach(x=>x.removeAttribute('aria-current'));b.setAttribute('aria-current','true')}
+$('#live').onclick=e=>{const b=e.target,name=encodeURIComponent($('#svc').value.trim());select(b);run(b,async()=>{
+ const r=await api('/api/live/investigate/'+name,{method:'POST'});report(r,'/api/live/remediation/'+r.incident_id)})};
+$('#past').onclick=e=>{const b=e.target;select(b);run(b,async()=>{const d=await api('/api/history');
+ show(el('h1','Past investigations'),d.items.length?table(['Incident','Service','Cause','Score'],d.items.slice().reverse().map(i=>[i.incident_id,i.component,i.root_cause||'undetermined',i.confidence_score])):el('p','Nothing investigated yet.'))})};
+(async()=>{try{const d=await api('/api/incidents');$('#health').textContent='API connected';
+ d.items.forEach(i=>{const b=el('button',null,'q');b.append(el('div',i.signal.component),el('small',i.signal.summary));
+  b.onclick=()=>{select(b);run(b,async()=>report(await api('/api/incidents/'+i.fixture+'/investigate',{method:'POST'}),'/api/incidents/'+i.fixture+'/remediation'))};$('#queue').append(b)})}
+catch(e){$('#health').textContent='API unreachable';show(el('h1','The API is not running'),el('p','Start the backend, then reload this page.'))}})();
+</script></body></html>

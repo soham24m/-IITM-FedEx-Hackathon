@@ -97,6 +97,7 @@ def live_investigate(component: str, request: Request):
                           "evidence": evidence, "dependencies": edges},
                          historical_records=request.app.state.history.all())
     request.app.state.history.record(report)
+    request.app.state.reports[report["incident_id"]] = report
     report["report_markdown"] = to_markdown(report)
     report["audit"] = {"mode": "live-read-only", "infrastructure_mutations": 0}
     return report

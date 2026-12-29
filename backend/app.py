@@ -7,7 +7,7 @@ from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, JSONResponse, PlainTextResponse
 from pydantic import BaseModel, ConfigDict, Field, FiniteFloat
 
 from causalmind.core import investigate
@@ -150,6 +150,7 @@ def markdown_report(fixture_name: str):
     return to_markdown(investigate(fixture(fixture_name), historical_records=history.all()))
 
 app.state.history = history
+app.state.reports = {}
 app.include_router(live_router)
 app.include_router(summary_router)
 app.include_router(export_router)
@@ -196,5 +197,19 @@ def decide(package_id: str, payload: DecisionInput):
     stored_package(package_id)
     try:
         return approvals.decide(package_id, payload.decision, payload.reviewer, payload.comment)
+    except ValueError as exc:
+        raise HTTPException(409, str(exc)) from exc
+
+@app.get("/", response_class=HTMLResponse, include_in_schema=False)
+def console():
+    return (Path(__file__).parent / "causalmind" / "console.html").read_text(encoding="utf-8")
+
+@app.post("/api/live/remediation/{incident_id}")
+def recommend_live(incident_id: str):
+    report = app.state.reports.get(incident_id)
+    if report is None:
+        raise HTTPException(404, "Investigate this incident again first")
+    try:
+        return approvals.save(build_package(report))
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
